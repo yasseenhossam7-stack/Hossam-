@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>يومك صح | VOLO</title>
+<style>
+:root{--bg:#faf7f2;--card:#fff;--tx:#1f2430;--mut:#6b7280;--ac:#e8590c;--acs:#fff1e8;--bd:#e7e2d9;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15171c;--card:#1f232b;--tx:#f1f1ee;--mut:#9aa1ad;--ac:#ff8a4c;--acs:#2d2118;--bd:#2f3440}}
+:root[data-theme="dark"]{--bg:#15171c;--card:#1f232b;--tx:#f1f1ee;--mut:#9aa1ad;--ac:#ff8a4c;--acs:#2d2118;--bd:#2f3440}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+main{max-width:520px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 2px}
+.sub{color:var(--mut);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:16px;margin-bottom:12px}
+label,.q{display:block;font-weight:700;margin-bottom:8px}
+.row{display:flex;gap:10px;align-items:center}
+.row>div{flex:1}
+small{color:var(--mut);font-weight:400}
+input[type=time],input[type=number],input[type=text]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border:1px solid var(--bd);border-radius:999px;background:var(--bg);color:var(--tx);font:inherit;cursor:pointer}
+.chip.on{background:var(--ac);border-color:var(--ac);color:#fff}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:var(--ac);color:#fff;font:inherit;font-weight:700;font-size:17px;cursor:pointer}
+.btn.sec{background:var(--acs);color:var(--ac);margin-top:10px}
+#out{display:none}
+.item{display:flex;gap:12px;padding:10px 0;border-bottom:1px dashed var(--bd)}
+.item:last-child{border:0}
+.tm{min-width:92px;color:var(--mut);font-size:14px}
+.nm{font-weight:600}
+.item.goal .nm{color:var(--ac)}
+.off{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:400}
+</style>
+</head>
+<body>
+<main>
+<h1>يومك صح ✅</h1>
+<p class="sub">من VOLO · جاوب على كام سؤال وخد جدولك جاهز.</p>
+
+<div class="card"><div class="row">
+<div><label>بتصحى الساعة كام؟</label><input type="time" id="wake" value="07:00"></div>
+<div><label>بتنام الساعة كام؟</label><input type="time" id="sleep" value="23:30"></div>
+</div></div>
+
+<div class="card">
+<div class="q">شغلك أو دراستك <small>(من / إلى)</small></div>
+<div class="row"><div><input type="time" id="ws" value="09:00"></div><div><input type="time" id="we" value="16:00"></div></div>
+<label class="off"><input type="checkbox" id="off"> النهاردة إجازة</label>
+</div>
+
+<div class="card">
+<div class="q">عايز تشتغل على إيه؟ <small>(اختار واحد أو أكتر)</small></div>
+<div class="chips" id="goals"></div>
+</div>
+
+<div class="card">
+<div class="q">إمتى بتبقى أنشط؟</div>
+<div class="chips" id="peak"></div>
+</div>
+
+<div class="card">
+<label>كام ساعة فاضية تقدر تخصصها لأهدافك؟</label>
+<input type="number" id="free" min="1" max="8" step="0.5" value="3">
+</div>
+
+<button class="btn" id="go">اعمللي الجدول ✨</button>
+
+<div id="out" class="card" style="margin-top:16px">
+<div class="q" style="font-size:19px">جدولك النهاردة</div>
+<div id="list"></div>
+<button class="btn sec" id="wa">ابعته على واتساب 💬</button>
+<button class="btn sec" id="copy">انسخ للواتساب 📋</button>
+<textarea id="ta" rows="10" readonly style="display:none;width:100%;margin-top:10px;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit"></textarea>
+</div>
+<div class="card" style="margin-top:20px"><div class="q">إيه الميزة اللي نفسك تضيفها؟ 💡</div><p class="sub" style="margin-bottom:10px">رأيك هيحدد الحاجات الجاية.</p><button class="btn sec" style="margin-top:0" onclick="window.open('https://wa.me/?text='+encodeURIComponent('رأيي في يومك صح:\n\nالميزة اللي نفسي تتضاف: '),'_blank')">قولنا رأيك على واتساب 💬</button></div>
+<p class="sub" style="text-align:center;margin-top:24px">من تصميم VOLO 💛</p>
+</main>
+<script>
+var GOALS=[["🏃","رياضة"],["📚","مذاكرة"],["🎨","هواية"],["💻","مشروع شخصي"],["🧘","هدوء وتأمل"],["🗣️","تعلم لغة"]];
+var PEAKS=[["morning","الصبح"],["afternoon","بعد الضهر"],["night","بالليل"]];
+var sel=new Set(["رياضة","مذاكرة"]),peak="morning";
+function chips(id,arr,multi){
+  var el=document.getElementById(id);el.innerHTML="";
+  arr.forEach(function(g){
+    var key=multi?g[1]:g[0],b=document.createElement("button");
+    b.type="button";b.className="chip";b.textContent=(multi?g[0]+" ":"")+g[1];
+    function paint(){b.classList.toggle("on",multi?sel.has(key):peak===key)}
+    b.onclick=function(){
+      if(multi){sel.has(key)?sel.delete(key):sel.add(key)}else{peak=key}
+      chips(id,arr,multi)
+    };
+    el.appendChild(b);paint();
+  });
+}
+chips("goals",GOALS,true);chips("peak",PEAKS,false);
+function T(v){var p=(v||"0:0").split(":");return +p[0]*60+ +p[1]}
+function F(m){m=((Math.round(m)%1440)+1440)%1440;var h=Math.floor(m/60),mm=m%60,s=h>=12?"م":"ص",h12=h%12||12;return h12+":"+(mm<10?"0":"")+mm+" "+s}
+var rows=[];
+function build(){
+  var W=T(wake.value),S=T(sleep.value);if(S<=W)S+=1440;
+  var items=[],slots=[],off=document.getElementById("off").checked;
+  function add(s,e,n,t){if(e>s)items.push({s:s,e:e,n:n,t:t||"x"})}
+  add(W,W+45,"☀️ صحيان وفطار");
+  if(!off){
+    var ws=T(document.getElementById("ws").value),we=T(document.getElementById("we").value);
+    if(ws<W)ws+=1440;if(we<=ws)we+=1440;
+    add(ws,we,"💼 شغل / دراسة");
+    add(we,we+45,"🍽️ راحة وغدا");
+    if(ws-30-(W+45)>=45)slots.push({k:"morning",s:W+45,e:ws-30});
+    slots.push({k:"after",s:we+45,e:S-60});
+  }else{
+    slots.push({k:"morning",s:W+45,e:13*60});
+    add(13*60,14*60,"🍽️ غدا وراحة");
+    slots.push({k:"after",s:14*60,e:S-60});
+  }
+  add(S-60,S,"🌙 تهدئة قبل النوم");
+  var goals=Array.from(sel);if(!goals.length)goals=["وقت حر"];
+  var icon={};GOALS.forEach(function(g){icon[g[1]]=g[0]});
+  var budget=Math.round((+free.value||3)*60),left=budget,gi=0;
+  var share=Math.max(30,Math.round(budget/goals.length/15)*15);
+  slots.sort(function(a,b){return (a.k===peak||(peak==="afternoon"&&a.k==="after")||(peak==="night"&&a.k==="after")?0:1)-(b.k===peak||(peak==="afternoon"&&b.k==="after")||(peak==="night"&&b.k==="after")?0:1)});
+  slots.forEach(function(sl){
+    var len=sl.e-sl.s;if(len<25||left<20)return;
+    var cur=sl.s;if(peak==="night"&&sl.k==="after")cur=sl.e-Math.min(len,left+Math.ceil(left/90)*10);
+    while(left>=20&&sl.e-cur>=25){
+      var c=Math.min(90,share,sl.e-cur,left);
+      add(cur,cur+c,(icon[goals[gi%goals.length]]||"⭐")+" "+goals[gi%goals.length],"goal");
+      cur+=c;left-=c;gi++;
+      if(left>=20&&sl.e-cur>=35){add(cur,cur+10,"☕ بريك صغير");cur+=10}
+    }
+  });
+  items.sort(function(a,b){return a.s-b.s});
+  var filled=[];
+  items.forEach(function(it){
+    var last=filled[filled.length-1];
+    if(last&&it.s-last.e>=30)filled.push({s:last.e,e:it.s,n:"🎮 وقت حر",t:"x"});
+    filled.push(it);
+  });
+  rows=filled;
+  var html="";
+  filled.forEach(function(it){html+='<div class="item '+it.t+'"><div class="tm">'+F(it.s)+' - '+F(it.e)+'</div><div class="nm">'+it.n+'</div></div>'});
+  html+='<div class="item"><div class="tm">'+F(S)+'</div><div class="nm">😴 نوم هني</div></div>';
+  document.getElementById("list").innerHTML=html;
+  var out=document.getElementById("out");out.style.display="block";out.scrollIntoView({behavior:"smooth"});
+}
+document.getElementById("go").onclick=build;
+document.getElementById("wa").onclick=function(){
+  var txt="🗓️ جدولي النهاردة\n\n"+rows.map(function(r){return F(r.s)+" - "+F(r.e)+" | "+r.n}).join("\n")+"\n\nيومك صح - من VOLO";
+  window.open("https://wa.me/?text="+encodeURIComponent(txt),"_blank");
+};
+document.getElementById("copy").onclick=function(){
+  var txt="🗓️ جدولي النهاردة\n\n"+rows.map(function(r){return F(r.s)+" - "+F(r.e)+" | "+r.n}).join("\n")+"\n\nيومك صح - من VOLO";
+  var b=this;
+  function ok(){b.textContent="اتنسخ ✅";setTimeout(function(){b.textContent="انسخ للواتساب 📋"},1800)}
+  function fb(){var ta=document.getElementById("ta");ta.style.display="block";ta.value=txt;ta.focus();ta.select();try{if(document.execCommand("copy"))ok()}catch(e){}}
+  try{navigator.clipboard.writeText(txt).then(ok,fb)}catch(e){fb()}
+};
+</script>
+</body>
+</html>
